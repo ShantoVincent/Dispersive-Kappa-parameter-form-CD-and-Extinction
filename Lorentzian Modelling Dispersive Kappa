@@ -1,0 +1,114 @@
+import pandas as pd
+import numpy as np 
+import matplotlib.pyplot as plt
+import math
+c = 3e8  # speed of light (m/s)
+epsilon_b = 1.33**2 #background or solvent permittivity in whihc the chiral molecules are present
+gamma = 1.8E-5*(10**4)*1.6022E-19  #strength of absorption and can be related to number of molecules, polarzability of the molecule at the resonancle freequency
+beta = 6.53E-9*(10**6)*1.6022E-19   #differntial strength and also depends on number densitiy and rotatory strength of the absorption molecules
+lda_0 = 260e-9 #absorption wavelength of the molecules
+omega_0 = 2*math.pi*c/lda_0 #molecular absorption frquency
+tau = 0.4*1.6022E-19 #damping factor of molecular resonance
+hbar_const = 1.05457180e-34
+
+#finding the CD of the chiral molecule from the analytical formula
+epsilon0= 8.854E-12
+mu0=4*math.pi*(10**-7)
+eta0=math.sqrt(mu0/epsilon0)
+rc=5E-9 #radius of chiral sphere
+murc=1
+E0=1
+
+# all in SI units
+wavelengths = np.arange(0, 801, 10)  # nm
+# Convert wavelengths to angular freqwuency omega = 2πc/λ
+omega = 2 * math.pi * c / (wavelengths * 1e-9) 
+
+epsilon_cr = []
+epsilon_ci = []
+chi_r = []
+chi_i = []
+aemr = []
+aemi = []
+CD = []
+for w in omega:
+    epsilonc = epsilon_b-gamma*((1/(hbar_const*w-hbar_const*omega_0+1j*tau))-(1/(hbar_const*w+hbar_const*omega_0+1j*tau)))
+    epsilon_cr.append(epsilonc.real)
+    epsilon_ci.append(epsilonc.imag)
+    chi = (beta*(1/(hbar_const*w-hbar_const*omega_0+1j*tau)-(1/(hbar_const*w+hbar_const*omega_0+1j*tau))))
+    chi_r.append(chi.real)
+    chi_i.append(-(chi.imag))
+    aem=4*math.pi*epsilon0*eta0*(rc**3)*((-3*1j*(chi))/((murc+2)*((epsilonc.real-1j*epsilonc.imag)+2)-(chi)**2)) #mixed electric and magnetic polarizability of the chiral sphere
+    aemr.append(aem.real)
+    aemi.append(aem.imag)
+#differntial absorption of the chiral sphere
+    CDc= (-4*w*(E0**2)*(aem.real))/eta0
+    CD.append(CDc)
+
+plt.plot(wavelengths*1e-9,epsilon_cr,label='epsilon real', color='blue')
+plt.plot(wavelengths*1e-9,epsilon_ci,label='epsilon imag', color='red')
+plt.xlabel('Wavelength (m)')
+plt.ylabel('Permittivity')
+plt.title('Real and Imaginary Parts of ε vs Wavelength')
+plt.legend()
+plt.grid(True)
+#plt.show()
+plt.savefig("E:\Shanto\Chiral Medium Surrounding a Particle\J aggregates Project\Real and Imaginary Parts of ε vs Wavelength.png")
+
+
+
+# Combine wavelength and epsilon real
+data_Ereal = np.column_stack((wavelengths*1e-9, epsilon_cr))
+
+# Save to text file
+np.savetxt(
+    r"E:\Shanto\Chiral Medium Surrounding a Particle\J aggregates Project\epsilonreal_vs_wavelength.txt",
+    data_Ereal,
+    fmt="%.6e",
+    delimiter="\t",
+    comments=""
+)
+
+data_Eimag = np.column_stack((wavelengths*1e-9, epsilon_ci))
+
+# Save to text file
+np.savetxt(
+    r"E:\Shanto\Chiral Medium Surrounding a Particle\J aggregates Project\epsilonimag_vs_wavelength.txt",
+    data_Eimag,
+    fmt="%.6e",
+    delimiter="\t",
+    comments=""
+)
+
+data_Kimag = np.column_stack((wavelengths*1e-9, chi_i))
+
+# Save to text file
+np.savetxt(
+    "E:\Shanto\Chiral Medium Surrounding a Particle\J aggregates Project\Kappaimag_vs_wavelength.txt",
+    data_Kimag,
+    fmt="%.6e",
+    delimiter="\t",
+    comments=""
+)
+
+data_Kreal = np.column_stack((wavelengths*1e-9, chi_r))
+
+# Save to text file
+np.savetxt(
+    "E:\Shanto\Chiral Medium Surrounding a Particle\J aggregates Project\Kappareal_vs_wavelength.txt",
+    data_Kreal,
+    fmt="%.6e",
+    delimiter="\t",
+    comments=""
+)
+data_CD = np.column_stack((wavelengths*1e-9, CD))
+
+# Save to text file
+np.savetxt(
+    "E:\Shanto\Chiral Medium Surrounding a Particle\J aggregates Project\CDchiralsphere_vs_wavelength.txt",
+    data_CD,
+    fmt="%.6e",
+    delimiter="\t",
+    header="Wavelength(nm)\tCDchiralsphere",
+    comments=""
+)
